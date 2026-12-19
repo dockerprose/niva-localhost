@@ -56,5 +56,17 @@ class LocalhostLoginTest(unittest.TestCase):
         finally:
             os.environ.pop("GOOGLE_CLIENT_ID", None)
 
+    def test_landing_and_static_pages(self):
+        for path, text in [("/", "Ask your documents"),
+                           ("/how-it-works", "From PDF to proof"),
+                           ("/bring-your-key", "Your key"),
+                           ("/static/styles.css", ".hero"),
+                           ("/static/main.js", "demo-q")]:
+            code, body, _ = self.req(path)
+            self.assertEqual(code, 200, path)
+            self.assertIn(text, body, path)
+        code, _, _ = self.req("/static/../app.py")
+        self.assertIn(code, (400, 404))
+
 if __name__ == "__main__":
     unittest.main()
