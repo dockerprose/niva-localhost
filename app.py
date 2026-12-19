@@ -136,7 +136,7 @@ def login_page(err="", mode="login"):
                   "<input id=name name=name type=text autocomplete=name placeholder='Your name' required>") if signup else ""
     body = f"""<div class=split>
 <section class=left>
-<div class=logo><i>N</i>Niva<span>.</span></div>
+<a class=logo href=/ style="text-decoration:none;color:inherit"><i>N</i>Niva<span>.</span></a>
 <div class=form>
 <h1>{'Create your account' if signup else 'Welcome back'}</h1>
 <p class=sub>{'Your private documents, answered with proof.' if signup else 'Pick up your documents and cited answers where you left them.'}</p>
