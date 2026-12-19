@@ -116,3 +116,20 @@ footer{background:var(--dark);color:var(--cream);overflow:hidden;position:relati
 @media(prefers-reduced-motion:reduce){
   .plane,.ticker div,.cite{animation:none}.reveal{opacity:1;transform:none;transition:none}
 }
+
+.trust{max-width:1440px;margin:auto;padding:34px 40px 6px;display:flex;gap:34px;align-items:center;
+  flex-wrap:wrap;color:var(--muted)}
+.trust span{font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.trust b{font-family:'Plus Jakarta Sans';font-size:19px;color:#8a7c5f}
+.compare{display:grid;grid-template-columns:1.1fr 1fr 1fr;border:1px solid var(--line);
+  border-radius:18px;overflow:hidden;background:var(--paper)}
+.compare .col{padding:18px 22px;border-bottom:1px solid var(--line);color:var(--muted)}
+.compare .col:nth-child(3n+1){font-weight:700;color:var(--ink)}
+.compare .head{font-family:'Plus Jakarta Sans';font-weight:800;color:var(--ink);background:#f6efdd}
+.compare .niva{background:#eef7f0;color:#14532d;font-weight:600}
+.compare .head.niva{background:var(--green);color:#fff}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:20px 24px;margin-bottom:12px}
+.faq summary{font-family:'Plus Jakarta Sans';font-weight:700;font-size:17px;cursor:pointer}
+.faq p{color:var(--muted);line-height:1.7;margin:12px 0 2px}
+@media(max-width:700px){.compare{grid-template-columns:1fr}.compare .head{display:none}}
