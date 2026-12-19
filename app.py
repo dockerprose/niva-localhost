@@ -223,7 +223,11 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
-        if u.path in ("/", "/login"): return self.send_html(login_page(q.get("error", "")))
+        if u.path == "/": return self.static_file("index.html")
+        if u.path == "/how-it-works": return self.static_file("how-it-works.html")
+        if u.path == "/bring-your-key": return self.static_file("bring-your-key.html")
+        if u.path.startswith("/static/"): return self.static_file(u.path[8:])
+        if u.path == "/login": return self.send_html(login_page(q.get("error", "")))
         if u.path == "/signup": return self.send_html(login_page(q.get("error", ""), "signup"))
         if u.path == "/forgot":
             return self.send_html(page("Forgot password",
@@ -241,6 +245,20 @@ class H(BaseHTTPRequestHandler):
         if len(parts) == 3 and parts[0] == "auth" and parts[2] == "callback":
             return self.oauth_callback(parts[1], q)
         return self.send_html(page("404", "<h1>404</h1><p class=note>Page not found.</p>"), 404)
+
+    def static_file(self, name):
+        # Static frontend: only plain filenames from frontend/, no traversal.
+        if "/" in name or "\\" in name or name.startswith("."):
+            return self.send_html(page("404", "<h1>404</h1>"), 404)
+        f = ROOT / "frontend" / name
+        if not f.is_file():
+            return self.send_html(page("404", "<h1>404</h1><p class=small>Page not found.</p>"), 404)
+        types = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}
+        body = f.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", types.get(f.suffix, "application/octet-stream") + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers(); self.wfile.write(body)
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path); f = self.form(); c = db()
