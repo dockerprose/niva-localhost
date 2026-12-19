@@ -26,8 +26,8 @@ class LocalhostLoginTest(unittest.TestCase):
     def test_login_page_is_classic_form(self):
         code, body, _ = self.req("/login")
         self.assertEqual(code, 200)
-        for text in ["Email", "Password", "Continue with Google",
-                     "Continue with Facebook", "Continue as guest", "Try Demo"]:
+        for text in ["Email", "Password", "Google",
+                     "Facebook", "Continue as guest", "Try Demo", "Welcome back", "Keep me signed in"]:
             self.assertIn(text, body)
     def test_signup_login_logout(self):
         email = f"t{os.getpid()}@example.com"
