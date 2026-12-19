@@ -13,7 +13,7 @@ class LocalhostLoginTest(unittest.TestCase):
     def tearDownClass(cls): cls.srv.shutdown()
     def req(self, path, data=None, cookie=None):
         r = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}",
-            data=urllib.parse.urlencode(data).encode() if data else None,
+            data=urllib.parse.urlencode(data).encode() if data is not None else None,
             headers={"Cookie": cookie} if cookie else {})
         class NoRedir(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, *a, **k): return None
@@ -67,6 +67,59 @@ class LocalhostLoginTest(unittest.TestCase):
             self.assertIn(text, body, path)
         code, _, _ = self.req("/static/../app.py")
         self.assertIn(code, (400, 404))
+
+    def test_module1_every_login_type(self):
+        import hashlib, json as _json, sqlite3, time as _time
+        # auth status reports every login type honestly
+        code, body, _ = self.req("/auth/status")
+        self.assertEqual(code, 200)
+        st = _json.loads(body)
+        self.assertTrue(st["email"] and st["guest"] and st["demo"] and st["forgot_password"])
+        self.assertIn("/auth/google/callback", st["google_redirect_uri"])
+        # facebook unconfigured is honest, like google
+        os.environ.pop("FACEBOOK_CLIENT_ID", None)
+        code, body, _ = self.req("/auth/facebook/start")
+        self.assertEqual(code, 503); self.assertIn("not configured", body)
+        # guest login works
+        code, _, h = self.req("/guest", {})
+        self.assertEqual(code, 302)
+        code, body, _ = self.req("/app", cookie=h["Set-Cookie"].split(";")[0])
+        self.assertIn("Guest", body)
+        # demo saves nothing: no new user row
+        c = sqlite3.connect(niva.DB_PATH)
+        before = c.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        code, _, h = self.req("/demo", {})
+        self.assertEqual(code, 302); self.assertIn("niva_demo=1", h["Set-Cookie"])
+        after = c.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        self.assertEqual(before, after)
+        code, body, _ = self.req("/app", cookie="niva_demo=1")
+        self.assertIn("Demo visitor", body)
+        # keep-me-signed-in controls cookie lifetime
+        email = f"keep{os.getpid()}@example.com"
+        code, _, h = self.req("/signup", {"name": "K", "email": email,
+                                          "password": "secret123", "keep": "1"})
+        self.assertIn("Max-Age=2592000", h["Set-Cookie"])
+        code, _, h = self.req("/login", {"email": email, "password": "secret123"})
+        self.assertNotIn("Max-Age", h["Set-Cookie"])
+        # forgot -> reset -> old password dead, new password works, token single-use
+        code, _, _ = self.req("/forgot", {"email": email})
+        self.assertEqual(code, 302)
+        row = c.execute("SELECT token_hash FROM password_resets ORDER BY expires DESC LIMIT 1").fetchone()
+        self.assertIsNotNone(row)
+        # plant a known token to drive the reset form end to end
+        tok = "test-reset-token"
+        uid = c.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()[0]
+        c.execute("INSERT OR REPLACE INTO password_resets VALUES(?,?,?,0)",
+                  (hashlib.sha256(tok.encode()).hexdigest(), uid, int(_time.time()) + 600))
+        c.commit(); c.close()
+        code, _, _ = self.req("/reset", {"token": tok, "password": "newsecret456"})
+        self.assertEqual(code, 302)
+        code, _, _ = self.req("/login", {"email": email, "password": "secret123"})
+        self.assertEqual(code, 401)
+        code, _, _ = self.req("/login", {"email": email, "password": "newsecret456"})
+        self.assertEqual(code, 302)
+        code, _, h = self.req("/reset", {"token": tok, "password": "another789"})
+        self.assertIn("/forgot", h["Location"])  # reused token rejected
 
 if __name__ == "__main__":
     unittest.main()
