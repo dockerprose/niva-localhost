@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niva — Ask your documents. Get answers with proof.</title>
+<meta name="description" content="Niva answers questions only from your private PDFs, with exact page and line proof — or an honest not found.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="glow" id="glow"></div>
+<header>
+  <nav>
+    <a class="logo" href="/">Niva<span>.</span></a>
+    <div class="links">
+      <a href="/#features">Features</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/bring-your-key">Bring your key</a>
+    </div>
+    <a class="btn ghost small" href="/login">Log in</a>
+    <a class="btn primary small" href="/login">Try Demo</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Private document Q&amp;A</div>
+      <h1>Ask your documents.<br>Get answers with <em>proof</em>.</h1>
+      <p class="lead">Rent agreements, policies, notices — the important line is always buried
+      somewhere in a long PDF. Niva finds it, answers in your language, and shows the exact
+      page and line it came from. If it is not in your documents, Niva says so.</p>
+      <div class="cta">
+        <a class="btn primary" href="/login">Try Demo — saves nothing</a>
+        <a class="btn ghost" href="/login">Log in</a>
+      </div>
+      <p class="note">Demo uses sample documents. No account, nothing saved.</p>
+    </div>
+    <div class="window" aria-label="Niva demo preview">
+      <div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <b>Rent agreement.pdf</b></div>
+      <div class="demo">
+        <div class="chat">
+          <div class="q" id="demo-q">Notice period kitna hai?</div>
+          <p class="a" id="demo-a">Notice period <b>30 din</b> ka hai — either party ko
+            written notice dena hoga. <span class="cite">[1]</span></p>
+          <p class="a note">Answer in Hinglish. Proof from the English clause.</p>
+        </div>
+        <div class="proof">
+          <h4>Proof · Page 4</h4>
+          <p>…this agreement may be ended by either party by giving
+          <mark>thirty (30) days written notice</mark> to the other party…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div id="ticker">
+    <span><b>✓</b> Cited answers</span><span><b>✓</b> Honest “not found”</span>
+    <span><b>✓</b> Hindi · Hinglish · English</span><span><b>✓</b> Your key, your data</span>
+    <span><b>✓</b> Page &amp; line proof</span><span><b>✓</b> Dates &amp; amounts chart</span>
+  </div></div>
+
+  <section class="block" id="features">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Features</div><h2>Built for the documents<br>you actually keep.</h2></div>
+      <p>Not another general chatbot. Niva is made for private papers — agreements, policies,
+      admit cards, notices — where a wrong answer costs you, and proof matters.</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal"><div class="ico">§</div><h3>Cited answers</h3>
+        <p>Every answer carries a citation attached in code from the retrieved chunk — never
+        invented by the model. Click it, see the exact page with the line highlighted.</p></article>
+      <article class="card reveal"><div class="ico">?</div><h3>Honest “not found”</h3>
+        <p>Ask about a pet policy that is not in the agreement and Niva refuses plainly:
+        “Not found in your documents.” No guessing, no fake confidence.</p></article>
+      <article class="card reveal"><div class="ico">Aa</div><h3>Ask in Hinglish</h3>
+        <p>“Notice period kitna hai?” gets a Hinglish answer citing the English clause.
+        Hindi, Hinglish and English questions all work on the same document.</p></article>
+      <article class="card reveal"><div class="ico">⌕</div><h3>Find by spoken name</h3>
+        <p>Search your gallery the way you would say it — “bike insurance paper” — and Niva
+        finds the file by its spoken name or the text inside it.</p></article>
+      <article class="card reveal"><div class="ico">▦</div><h3>Dates &amp; amounts</h3>
+        <p>Expiry dates, amounts and discounts are pulled out with their item into a chart
+        attached to the document, each row linked back to its source page.</p></article>
+      <article class="card reveal"><div class="ico">▶</div><h3>Ask your videos<span class="badge">Coming soon</span></h3>
+        <p>The same proof idea for video: ask a question, get the answer with the exact
+        timestamp. PDF first, video next.</p></article>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="block" style="padding-top:90px;padding-bottom:90px">
+      <div class="sec-head reveal">
+        <div><div class="eyebrow" style="color:var(--gold)">How it works</div>
+        <h2>From PDF to proof<br>in four steps.</h2></div>
+        <p>Upload once. After that, every question is answered from your pages — and only
+        the matched chunks ever leave your account.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><b class="num">1</b><h3>Upload the PDF</h3>
+          <p>Pages are extracted with exact page numbers kept, then split into chunks
+          with line positions.</p></div>
+        <div class="step reveal"><b class="num">2</b><h3>Ask in your words</h3>
+          <p>English, Hindi or Hinglish. Retrieval finds the chunks that actually
+          answer the question.</p></div>
+        <div class="step reveal"><b class="num">3</b><h3>Answer with citation</h3>
+          <p>Your chosen AI writes the answer; the citation chip is attached in code
+          from the chunk itself.</p></div>
+        <div class="step reveal"><b class="num">4</b><h3>See the proof</h3>
+          <p>Click the citation. The source page opens with the proving line
+          highlighted, exactly as printed.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Two modes, clearly separated</div>
+      <h2>With a document, proof.<br>Without, normal chat.</h2></div>
+      <p>The mode is never blurry. Attach a document and Niva answers only from it.
+      Detach it and Niva is a normal AI assistant.</p>
+    </div>
+    <div class="modes">
+      <article class="mode dark reveal"><h3>Document mode</h3>
+        <p>RAG-only. No outside facts, no additions, no invented citations.</p>
+        <ul><li>Answers strictly from your PDF</li><li>Page &amp; line proof on every claim</li>
+        <li>Honest refusal below the evidence threshold</li></ul></article>
+      <article class="mode reveal"><h3>Normal chat</h3>
+        <p>No document attached? Ask anything general, like any AI chat.</p>
+        <ul><li>“Explain what RAG means”</li><li>No citations, because no document</li>
+        <li>Runs on your own API key</li></ul></article>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Bring your key</div><h2>Your key. Your account.<br>Your documents stay yours.</h2></div>
+      <p>Niva uses your own AI API key, stored encrypted and shown only as a masked hint.
+      Only the matched chunks go to the provider you chose — never the whole file.</p>
+    </div>
+    <div class="keys">
+      <article class="card reveal"><h3>Gemini</h3><p>Free tier from Google AI Studio.
+        The easiest way to start.</p></article>
+      <article class="card reveal"><h3>OpenAI</h3><p>Bring an OpenAI key if that is
+        where your account already lives.</p></article>
+      <article class="card reveal"><h3>Claude</h3><p>Anthropic keys work the same way —
+        encrypted at rest, masked in the UI.</p></article>
+      <article class="card reveal"><h3>Ollama</h3><p>Run a local model on your own
+        machine. No key, nothing leaves the box.</p></article>
+    </div>
+  </section>
+
+  <section class="cta-band reveal">
+    <h2>Your next agreement,<br>answered with proof.</h2>
+    <p>Try the demo with sample documents — nothing is saved.</p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn primary" href="/login">Try Demo</a>
+      <a class="btn ghost" href="/how-it-works">How it works</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-cols">
+      <div><h4>Product</h4><a href="/#features">Features</a><a href="/how-it-works">How it works</a>
+        <a href="/bring-your-key">Bring your key</a></div>
+      <div><h4>App</h4><a href="/login">Log in</a><a href="/login">Try Demo</a>
+        <a href="/signup">Create account</a></div>
+      <div><h4>Niva</h4><a href="/">PDF first · Video later</a>
+        <a href="/">Answers only from your documents</a></div>
+    </div>
+    <div class="giant">Niva<span>.</span>
+      <svg class="plane" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M4 30 L60 6 L40 58 L30 40 Z" fill="#fffdf7" stroke="#d9cba6"/>
+        <path d="M30 40 L60 6" stroke="#b7a67e" fill="none"/>
+        <path d="M14 27 L48 15 M18 33 L44 23" stroke="#c9d6e8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="copy"><span>© 2026 Niva · Answers only from your documents</span>
+      <span>Privacy · Terms</span></div>
+  </div>
+</footer>
+<script src="/static/main.js"></script>
+</body>
+</html>
