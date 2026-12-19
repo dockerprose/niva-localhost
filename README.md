@@ -121,3 +121,20 @@ niva-localhost/
 - OAuth: `state` parameter checked; Google uses
   `prompt=select_account consent` for the classic confirmation screen.
 - `.env` and `data.db` are gitignored — never commit secrets or user data.
+
+## Module 1 — every login type
+
+| Login | Status | Notes |
+|---|---|---|
+| Email + password | Works | Signup, login, wrong-password and duplicate-email errors |
+| Create account | Works | Name, email, password (8+), auto sign-in |
+| Keep me signed in | Works | Checked = 30-day cookie; unchecked = browser-session cookie |
+| Show password | Works | Show/Hide toggle on the password field |
+| Forgot password | Works | Reset link valid 30 min, single-use, old sessions revoked. Localhost: link printed in the server terminal; set `SMTP_*` in `.env` to email it |
+| Continue as guest | Works | Guest account + session |
+| Try Demo | Works | Saves nothing — no user row, no session row, stateless cookie |
+| Google | Needs your keys | Classic account chooser + confirmation (`prompt=select_account consent`, PKCE). Add `GOOGLE_CLIENT_ID/SECRET` to `.env` |
+| Facebook | Needs your keys | Add `FACEBOOK_CLIENT_ID/SECRET` to `.env` |
+
+Check readiness any time: `http://127.0.0.1:3000/auth/status`
+The server also prints Google/Facebook readiness on startup.
