@@ -197,6 +197,7 @@ class H(BaseHTTPRequestHandler):
         b = text.encode()
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(b)))
         for k, v in (headers or {}).items(): self.send_header(k, v)
         self.end_headers(); self.wfile.write(b)
@@ -257,6 +258,8 @@ class H(BaseHTTPRequestHandler):
         body = f.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", types.get(f.suffix, "application/octet-stream") + "; charset=utf-8")
+        if f.suffix == ".html":
+            self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers(); self.wfile.write(body)
 
