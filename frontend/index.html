@@ -62,6 +62,12 @@
     <span><b>✓</b> Page &amp; line proof</span><span><b>✓</b> Dates &amp; amounts chart</span>
   </div></div>
 
+
+  <section class="trust reveal" aria-label="Works with">
+    <span>Works with your key from</span>
+    <b>Gemini</b><b>OpenAI</b><b>Claude</b><b>OpenRouter</b><b>Ollama · local</b>
+  </section>
+
   <section class="block" id="features">
     <div class="sec-head reveal">
       <div><div class="eyebrow">Features</div><h2>Built for the documents<br>you actually keep.</h2></div>
@@ -149,6 +155,74 @@
         encrypted at rest, masked in the UI.</p></article>
       <article class="card reveal"><h3>Ollama</h3><p>Run a local model on your own
         machine. No key, nothing leaves the box.</p></article>
+    </div>
+  </section>
+
+
+  <section class="block" style="padding-top:0">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Why not a general chatbot?</div>
+      <h2>Same question.<br>Very different answer.</h2></div>
+      <p>A general chatbot answers from memory and can invent a clause that sounds
+      right. Niva answers from your page — or refuses.</p>
+    </div>
+    <div class="compare reveal">
+      <div class="col head"></div><div class="col head">General chatbot</div>
+      <div class="col head niva">Niva</div>
+      <div class="col">Source of answer</div><div class="col">Model memory</div>
+      <div class="col niva">Your PDF, chunk by chunk</div>
+      <div class="col">Citation</div><div class="col">Sometimes invented</div>
+      <div class="col niva">Attached in code, page &amp; line</div>
+      <div class="col">When it doesn't know</div><div class="col">Guesses fluently</div>
+      <div class="col niva">“Not found in your documents”</div>
+      <div class="col">Your file</div><div class="col">Uploaded whole</div>
+      <div class="col niva">Only matched chunks leave</div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="block" style="padding-top:90px;padding-bottom:90px">
+      <div class="sec-head reveal">
+        <div><div class="eyebrow" style="color:var(--gold)">Privacy &amp; security</div>
+        <h2>Private papers deserve<br>a private system.</h2></div>
+        <p>Agreements and policies are not training data. Niva is built so your
+        documents stay inside your account boundary.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><b class="num">🔒</b><h3>Encrypted keys</h3>
+          <p>Your API key is encrypted at rest and shown only as a masked hint.</p></div>
+        <div class="step reveal"><b class="num">✂</b><h3>Chunks, not files</h3>
+          <p>Only the matched chunks go to your provider — never the whole PDF.</p></div>
+        <div class="step reveal"><b class="num">◐</b><h3>Per-user isolation</h3>
+          <p>Every document, chat and reminder belongs to one account. No shared gallery.</p></div>
+        <div class="step reveal"><b class="num">⌂</b><h3>Local option</h3>
+          <p>With Ollama, answers are generated on your own machine. Nothing leaves.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">Questions</div><h2>Before you ask<br>your documents.</h2></div>
+      <p>The things people usually want to know before uploading a private paper.</p>
+    </div>
+    <div class="faq reveal">
+      <details><summary>Does Niva answer from the internet?</summary>
+        <p>No. With a document attached, answers come only from that document, with
+        citations. Detach the document and normal chat answers general questions —
+        the two modes never mix.</p></details>
+      <details><summary>What if the answer is not in my PDF?</summary>
+        <p>Niva says “Not found in your documents.” If no chunk clears the evidence
+        threshold, it refuses instead of guessing.</p></details>
+      <details><summary>Can I ask in Hinglish?</summary>
+        <p>Yes. “Notice period kitna hai?” returns a Hinglish answer citing the
+        English clause, with the exact page and line as proof.</p></details>
+      <details><summary>Do I need to pay for AI?</summary>
+        <p>Niva uses your own API key. Gemini has a free tier, and Ollama runs
+        locally with no key at all.</p></details>
+      <details><summary>What does Try Demo save?</summary>
+        <p>Nothing. The demo runs on sample documents and clears when you leave.
+        Your real documents only exist inside your account.</p></details>
     </div>
   </section>
 
