@@ -70,49 +70,117 @@ def make_session(c, uid):
     c.execute("INSERT INTO sessions VALUES(?,?,?)", (tok, uid, int(time.time()) + 7*86400))
     c.commit(); return tok
 
-CSS = """*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',system-ui,sans-serif;
-background:#101418;color:#f3ead9;display:grid;place-items:center;min-height:100vh;padding:20px}
-.card{width:min(420px,100%);background:#171d24;border:1px solid #2a333f;border-radius:16px;padding:28px}
-h1{margin:0 0 4px;font-size:34px}h1 span{color:#e8b34b}.note{color:#a9b2bd;margin:0 0 20px}
-label{display:block;margin:14px 0 6px;font-weight:600}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #39434f;background:#0f1419;color:#fff}
-button,a.btn{display:block;width:100%;padding:12px;margin-top:12px;border-radius:10px;border:1px solid #39434f;
-background:#1d252f;color:#f3ead9;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
-.primary{background:#e8b34b;color:#171207;border-color:#e8b34b}
-.or{display:flex;align-items:center;gap:12px;color:#8b96a3;margin:18px 0 4px}
-.or:before,.or:after{content:'';flex:1;height:1px;background:#2a333f}
-.err{background:#3a1d1d;border:1px solid #7a3535;padding:10px;border-radius:10px}
-.ok{background:#1d3325;border:1px solid #35684a;padding:10px;border-radius:10px}
-.small{font-size:13px;color:#a9b2bd}"""
+CSS = """
+*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',system-ui,-apple-system,sans-serif;color:#14201a;background:#fff}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.left{display:flex;flex-direction:column;padding:34px 48px}
+.logo{font-weight:800;font-size:20px}.logo i{display:inline-grid;place-items:center;width:30px;height:30px;
+background:#14632f;color:#fff;border-radius:8px;font-style:normal;margin-right:8px}
+.logo span{color:#e8b34b}
+.form{width:min(420px,100%);margin:auto;padding:36px 0}
+h1{font-size:40px;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:#5c6a61;margin:0 0 28px;line-height:1.5}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.social a,.ghost{display:block;text-align:center;padding:13px;border:1px solid #d8ded9;border-radius:12px;
+color:#14201a;text-decoration:none;font-weight:600;background:#fff;cursor:pointer;width:100%;font-size:15px}
+.social a:hover,.ghost:hover{border-color:#14632f}
+.or{display:flex;align-items:center;gap:14px;color:#7a877e;font-size:13px;margin:22px 0 4px}
+.or:before,.or:after{content:'';flex:1;height:1px;background:#e2e7e3}
+label{display:block;margin:16px 0 7px;font-weight:600;font-size:14px}
+.pwrow{display:flex;justify-content:space-between;align-items:baseline}
+.pwrow a{color:#14632f;font-size:13px;font-weight:600;text-decoration:none}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:13px 14px;border:1px solid #cfd8d1;
+border-radius:12px;font-size:15px;background:#fff;color:#14201a}
+input:focus{outline:2px solid #14632f33;border-color:#14632f}
+.keep{display:flex;gap:9px;align-items:center;margin:16px 0;font-size:14px;color:#33413a}
+.keep input{accent-color:#14632f;width:17px;height:17px}
+.primary{width:100%;padding:14px;border:0;border-radius:12px;background:#14632f;color:#fff;
+font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px #14632f33}
+.primary:hover{background:#0f5226}
+.switch{text-align:center;margin:20px 0 6px;color:#5c6a61;font-size:14px}
+.switch a{color:#14632f;font-weight:700;text-decoration:none}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.foot{color:#7a877e;font-size:13px}
+.err{background:#fdecec;border:1px solid #f0b8b8;color:#8a1f1f;padding:11px 14px;border-radius:12px}
+.right{position:relative;margin:14px;border-radius:22px;overflow:hidden;color:#fff;
+background:linear-gradient(160deg,#f6c177 0%,#c96f4a 26%,#5b4a68 52%,#1d2b3a 78%,#101820 100%)}
+.right:before{content:'';position:absolute;inset:0;
+background:radial-gradient(60% 45% at 70% 18%,#ffe9c455,transparent 70%),
+repeating-linear-gradient(0deg,transparent 0 34px,#ffffff10 34px 35px)}
+.pill{position:absolute;top:26px;right:26px;background:#fffffff2;color:#14201a;border-radius:999px;
+padding:9px 16px;font-size:13px;font-weight:600}
+.proof{position:absolute;left:44px;right:44px;bottom:44px}
+.proof .stars{color:#ffd98a;letter-spacing:3px}
+.proof blockquote{font-size:clamp(22px,2.4vw,32px);font-weight:700;line-height:1.3;margin:14px 0}
+.proof cite{font-style:normal;color:#ffffffcc;font-size:14px}
+.doc{background:#fffffff5;color:#14201a;border-radius:14px;padding:16px 18px;margin-bottom:22px;max-width:430px}
+.doc b{font-size:14px}.doc p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#33413a}
+.doc mark{background:#ffe08a;padding:1px 4px;border-radius:4px}
+.doc .cite{color:#14632f;font-weight:700}
+.card{width:min(460px,92vw);margin:8vh auto;background:#fff;border:1px solid #e2e7e3;border-radius:18px;padding:30px}
+.ok{background:#e8f5ec;border:1px solid #bfe3cc;padding:12px;border-radius:12px}
+.small{color:#5c6a61;font-size:14px;line-height:1.6}
+@media(max-width:860px){.split{grid-template-columns:1fr}.right{display:none}.left{padding:26px 22px}}
+"""
 
-def page(title, body):
+def page(title, body, bare=False):
+    inner = body if bare else f"<main class=card>{body}</main>"
     return f"<!doctype html><html lang=en><head><meta charset=utf-8>" \
            f"<meta name=viewport content='width=device-width,initial-scale=1'>" \
            f"<title>{html.escape(title)} · Niva</title><style>{CSS}</style></head>" \
-           f"<body><main class=card>{body}</main></body></html>"
+           f"<body>{inner}</body></html>"
 
 def login_page(err="", mode="login"):
     signup = mode == "signup"
-    name_field = "<label for=name>Name</label><input id=name name=name autocomplete=name placeholder='Your name' required>" if signup else ""
-    body = f"""<h1>Niva<span>.</span></h1>
-<p class=note>Your documents stay private to your account.</p>
+    name_field = ("<label for=name>Name</label>"
+                  "<input id=name name=name type=text autocomplete=name placeholder='Your name' required>") if signup else ""
+    body = f"""<div class=split>
+<section class=left>
+<div class=logo><i>N</i>Niva<span>.</span></div>
+<div class=form>
+<h1>{'Create your account' if signup else 'Welcome back'}</h1>
+<p class=sub>{'Your private documents, answered with proof.' if signup else 'Pick up your documents and cited answers where you left them.'}</p>
 {('<p class=err>'+html.escape(err)+'</p>') if err else ''}
+<div class=social>
+<a href=/auth/google/start>Google</a>
+<a href=/auth/facebook/start>Facebook</a>
+</div>
+<div class=or>or sign in with email</div>
 <form method=post action={'/signup' if signup else '/login'}>
 {name_field}
 <label for=email>Email</label>
 <input id=email name=email type=email autocomplete=email placeholder="you@example.com" required>
-<label for=password>Password</label>
+<div class=pwrow><label for=password>Password</label>
+{'' if signup else '<a href=/forgot>Forgot password?</a>'}</div>
 <input id=password name=password type=password autocomplete={'new-password' if signup else 'current-password'}
- placeholder="{'At least 8 characters' if signup else 'Your password'}" required>
-<button class=primary type=submit>{'Create account' if signup else 'Login'}</button>
+ placeholder="{'At least 8 characters' if signup else ''}" required>
+<label class=keep><input type=checkbox checked> Keep me signed in on this device</label>
+<button class=primary type=submit>{'Create account' if signup else 'Sign in'}</button>
 </form>
-<a class=btn href={'/login' if signup else '/signup'}>{'Already have an account? Login' if signup else 'New here? Create account'}</a>
-<div class=or>or</div>
-<a class=btn href=/auth/google/start>Continue with Google</a>
-<a class=btn href=/auth/facebook/start>Continue with Facebook</a>
-<form method=post action=/guest><button type=submit>Continue as guest</button></form>
-<form method=post action=/demo><button type=submit>Try Demo — saves nothing</button></form>"""
-    return page("Create account" if signup else "Login", body)
+<p class=switch>{'Already have an account?' if signup else 'New to Niva?'}
+<a href={'/login' if signup else '/signup'}>{'Sign in' if signup else 'Create a free account'}</a></p>
+<div class=alt>
+<form method=post action=/guest><button class=ghost type=submit>Continue as guest</button></form>
+<form method=post action=/demo><button class=ghost type=submit>Try Demo</button></form>
+</div>
+<p class=switch style="font-size:12px">Demo — nothing is saved.</p>
+</div>
+<div class=foot>© 2026 Niva · Privacy · Terms</div>
+</section>
+<aside class=right>
+<div class=pill><b>Page &amp; line proof</b> on every answer</div>
+<div class=proof>
+<div class=doc><b>Rent agreement.pdf</b>
+<p>“Notice period kitna hai?”<br>
+Either party may end this agreement with <mark>30 days written notice</mark>
+<span class=cite>[1] · page 4</span></p></div>
+<div class=stars>★★★★★</div>
+<blockquote>Answers only from your documents — with the exact line as proof, or an honest “not found”.</blockquote>
+<cite>Niva · private document Q&amp;A</cite>
+</div>
+</aside>
+</div>"""
+    return page("Create account" if signup else "Login", body, bare=True)
 
 def dashboard(user):
     body = f"""<h1>Niva<span>.</span></h1>
@@ -157,6 +225,11 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
         if u.path in ("/", "/login"): return self.send_html(login_page(q.get("error", "")))
         if u.path == "/signup": return self.send_html(login_page(q.get("error", ""), "signup"))
+        if u.path == "/forgot":
+            return self.send_html(page("Forgot password",
+              "<h1>Forgot password</h1><p class=small>Password reset by email is not wired "
+              "in this localhost build yet. Sign in with Google, or create a new account.</p>"
+              "<p class=switch><a href=/login>Back to sign in</a></p>"))
         if u.path == "/app":
             user = self.current_user()
             return self.send_html(dashboard(user)) if user else self.redirect("/login")
