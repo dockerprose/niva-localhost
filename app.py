@@ -5,7 +5,8 @@ Zero dependencies (Python 3.10+ standard library only).
 Run:  python app.py   ->  http://127.0.0.1:3000
 """
 import hashlib, hmac, html, json, os, secrets, sqlite3, time
-import urllib.parse, urllib.request
+import smtplib, urllib.parse, urllib.request
+from email.message import EmailMessage
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -53,6 +54,8 @@ def db():
         password_hash TEXT, created_at INTEGER)""")
     c.execute("""CREATE TABLE IF NOT EXISTS sessions(
         token TEXT PRIMARY KEY, user_id INTEGER, expires INTEGER)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS password_resets(
+        token_hash TEXT PRIMARY KEY, user_id INTEGER, expires INTEGER, used INTEGER DEFAULT 0)""")
     return c
 
 def hash_pw(pw, salt=None):
@@ -65,9 +68,10 @@ def check_pw(pw, stored):
     salt, _ = stored.split("$", 1)
     return hmac.compare_digest(hash_pw(pw, salt), stored)
 
-def make_session(c, uid):
+def make_session(c, uid, keep=True):
     tok = secrets.token_urlsafe(32)
-    c.execute("INSERT INTO sessions VALUES(?,?,?)", (tok, uid, int(time.time()) + 7*86400))
+    ttl = 30*86400 if keep else 12*3600
+    c.execute("INSERT INTO sessions VALUES(?,?,?)", (tok, uid, int(time.time()) + ttl))
     c.commit(); return tok
 
 CSS = """
@@ -152,9 +156,14 @@ def login_page(err="", mode="login"):
 <input id=email name=email type=email autocomplete=email placeholder="you@example.com" required>
 <div class=pwrow><label for=password>Password</label>
 {'' if signup else '<a href=/forgot>Forgot password?</a>'}</div>
+<div style="position:relative">
 <input id=password name=password type=password autocomplete={'new-password' if signup else 'current-password'}
  placeholder="{'At least 8 characters' if signup else ''}" required>
-<label class=keep><input type=checkbox checked> Keep me signed in on this device</label>
+<button type=button aria-label="Show password" onclick="var i=document.getElementById('password');"
+"i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'Show':'Hide'"
+ style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;"
+"color:#14632f;font-weight:700;cursor:pointer">Show</button></div>
+<label class=keep><input type=checkbox name=keep value=1 checked> Keep me signed in on this device</label>
 <button class=primary type=submit>{'Create account' if signup else 'Sign in'}</button>
 </form>
 <p class=switch>{'Already have an account?' if signup else 'New to Niva?'}
@@ -211,16 +220,19 @@ class H(BaseHTTPRequestHandler):
         return {k: v[0] for k, v in urllib.parse.parse_qs(raw).items()}
     def current_user(self):
         ck = cookies.SimpleCookie(self.headers.get("Cookie", ""))
+        if "niva_demo" in ck and ck["niva_demo"].value == "1":
+            return {"name": "Demo visitor", "email": None, "provider": "demo"}
         if "niva_session" not in ck: return None
         c = db()
         row = c.execute("""SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id
             WHERE s.token=? AND s.expires>?""",
             (ck["niva_session"].value, int(time.time()))).fetchone()
         c.close(); return row
-    def login_as(self, uid):
-        c = db(); tok = make_session(c, uid); c.close()
-        self.redirect("/app", {"Set-Cookie":
-            f"niva_session={tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800"})
+    def login_as(self, uid, keep=True):
+        c = db(); tok = make_session(c, uid, keep); c.close()
+        cookie = f"niva_session={tok}; Path=/; HttpOnly; SameSite=Lax"
+        if keep: cookie += "; Max-Age=2592000"  # 30 days; unchecked = browser-session cookie
+        self.redirect("/app", {"Set-Cookie": cookie})
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
@@ -231,10 +243,35 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/login": return self.send_html(login_page(q.get("error", "")))
         if u.path == "/signup": return self.send_html(login_page(q.get("error", ""), "signup"))
         if u.path == "/forgot":
-            return self.send_html(page("Forgot password",
-              "<h1>Forgot password</h1><p class=small>Password reset by email is not wired "
-              "in this localhost build yet. Sign in with Google, or create a new account.</p>"
-              "<p class=switch><a href=/login>Back to sign in</a></p>"))
+            return self.send_html(page("Forgot password", f"""
+              <h1>Forgot password</h1>
+              <p class=small>Enter your account email. We will create a reset link
+              valid for 30 minutes.</p>
+              {('<p class=err>'+html.escape(q["error"])+'</p>') if q.get("error") else ''}
+              {('<p class=ok>'+html.escape(q["ok"])+'</p>') if q.get("ok") else ''}
+              <form method=post action=/forgot>
+              <label for=email>Email</label>
+              <input id=email name=email type=email autocomplete=email required>
+              <button class=primary type=submit style="margin-top:16px">Send reset link</button>
+              </form><p class=switch><a href=/login>Back to sign in</a></p>"""))
+        if u.path == "/reset":
+            return self.send_html(page("Reset password", f"""
+              <h1>Set a new password</h1>
+              {('<p class=err>'+html.escape(q["error"])+'</p>') if q.get("error") else ''}
+              <form method=post action=/reset>
+              <input type=hidden name=token value="{html.escape(q.get('token',''))}">
+              <label for=password>New password</label>
+              <input id=password name=password type=password autocomplete=new-password
+               placeholder="At least 8 characters" required>
+              <button class=primary type=submit style="margin-top:16px">Set new password</button>
+              </form>"""))
+        if u.path == "/auth/status":
+            return self.send_html(json.dumps({
+                "email": True, "guest": True, "demo": True, "forgot_password": True,
+                "google_configured": bool(os.environ.get("GOOGLE_CLIENT_ID")),
+                "facebook_configured": bool(os.environ.get("FACEBOOK_CLIENT_ID")),
+                "google_redirect_uri": f"http://127.0.0.1:{PORT}/auth/google/callback",
+                "facebook_redirect_uri": f"http://127.0.0.1:{PORT}/auth/facebook/callback"}))
         if u.path == "/app":
             user = self.current_user()
             return self.send_html(dashboard(user)) if user else self.redirect("/login")
@@ -273,25 +310,81 @@ class H(BaseHTTPRequestHandler):
                 return self.send_html(login_page("Account already exists. Login instead.", "signup"), 409)
             uid = c.execute("INSERT INTO users(email,name,provider,password_hash,created_at) VALUES(?,?,'email',?,?)",
                             (email, name or email.split("@")[0], hash_pw(pw), int(time.time()))).lastrowid
-            c.commit(); c.close(); return self.login_as(uid)
+            c.commit(); c.close(); return self.login_as(uid, keep=bool(f.get('keep')))
         if u.path == "/login":
             email, pw = f.get("email", "").strip().lower(), f.get("password", "")
             user = c.execute("SELECT * FROM users WHERE email=? AND provider='email'", (email,)).fetchone()
             c.close()
             if not user or not check_pw(pw, user["password_hash"]):
                 return self.send_html(login_page("Email or password is wrong."), 401)
-            return self.login_as(user["id"])
-        if u.path in ("/guest", "/demo"):
-            kind = u.path[1:]
+            return self.login_as(user["id"], keep=bool(f.get("keep")))
+        if u.path == "/demo":
+            c.close()  # demo saves nothing: no user row, no session row
+            return self.redirect("/app", {"Set-Cookie":
+                "niva_demo=1; Path=/; HttpOnly; SameSite=Lax"})
+        if u.path == "/guest":
             uid = c.execute("INSERT INTO users(name,provider,created_at) VALUES(?,?,?)",
-                            ("Demo visitor" if kind == "demo" else "Guest", kind, int(time.time()))).lastrowid
-            c.commit(); c.close(); return self.login_as(uid)
+                            ("Guest", "guest", int(time.time()))).lastrowid
+            c.commit(); c.close(); return self.login_as(uid, keep=False)
+        if u.path == "/forgot":
+            email = f.get("email", "").strip().lower()
+            user = c.execute("SELECT * FROM users WHERE email=? AND provider='email'",
+                             (email,)).fetchone()
+            if user:  # same response either way: no account enumeration
+                tok = secrets.token_urlsafe(32)
+                c.execute("INSERT INTO password_resets VALUES(?,?,?,0)",
+                          (hashlib.sha256(tok.encode()).hexdigest(), user["id"],
+                           int(time.time()) + 1800))
+                c.commit()
+                link = f"http://127.0.0.1:{PORT}/reset?token={tok}"
+                if os.environ.get("SMTP_HOST"):
+                    try:
+                        msg = EmailMessage()
+                        msg["Subject"] = "Reset your Niva password"
+                        msg["From"] = os.environ.get("SMTP_FROM", "niva@localhost")
+                        msg["To"] = email
+                        msg.set_content(f"Reset your Niva password (valid 30 minutes):\n{link}")
+                        with smtplib.SMTP(os.environ["SMTP_HOST"],
+                                          int(os.environ.get("SMTP_PORT", "587")), timeout=20) as smtp:
+                            smtp.starttls()
+                            if os.environ.get("SMTP_USER"):
+                                smtp.login(os.environ["SMTP_USER"], os.environ.get("SMTP_PASSWORD", ""))
+                            smtp.send_message(msg)
+                    except Exception:
+                        print(f"[niva] SMTP failed; reset link for {email}: {link}")
+                else:
+                    print(f"[niva] Password reset link for {email}: {link}")
+            c.close()
+            return self.redirect("/forgot?ok=" + urllib.parse.quote(
+                "If that email has an account, a reset link was created. "
+                "On localhost it is printed in the server terminal (or emailed if SMTP is set)."))
+        if u.path == "/reset":
+            tok, pw = f.get("token", ""), f.get("password", "")
+            if len(pw) < 8:
+                return self.redirect("/reset?token=" + urllib.parse.quote(tok) +
+                    "&error=" + urllib.parse.quote("Password must be at least 8 characters."))
+            row = c.execute("SELECT * FROM password_resets WHERE token_hash=? AND used=0 AND expires>?",
+                            (hashlib.sha256(tok.encode()).hexdigest(), int(time.time()))).fetchone()
+            if not row:
+                c.close()
+                return self.redirect("/forgot?error=" + urllib.parse.quote(
+                    "Reset link expired or already used. Request a new one."))
+            c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(pw), row["user_id"]))
+            c.execute("UPDATE password_resets SET used=1 WHERE token_hash=?",
+                      (hashlib.sha256(tok.encode()).hexdigest(),))
+            c.execute("DELETE FROM sessions WHERE user_id=?", (row["user_id"],))
+            c.commit(); c.close()
+            return self.redirect("/login?error=" + urllib.parse.quote(
+                "Password changed. Sign in with your new password."))
         if u.path == "/logout":
             ck = cookies.SimpleCookie(self.headers.get("Cookie", ""))
             if "niva_session" in ck:
                 c.execute("DELETE FROM sessions WHERE token=?", (ck["niva_session"].value,)); c.commit()
             c.close()
-            return self.redirect("/login", {"Set-Cookie": "niva_session=; Path=/; Max-Age=0"})
+            self.send_response(302); self.send_header("Location", "/login")
+            self.send_header("Set-Cookie", "niva_session=; Path=/; Max-Age=0")
+            self.send_header("Set-Cookie", "niva_demo=; Path=/; Max-Age=0")
+            self.end_headers(); return
         return self.send_html(page("404", "<h1>404</h1>"), 404)
 
     def oauth_start(self, provider):
@@ -303,11 +396,17 @@ class H(BaseHTTPRequestHandler):
                    f"{cfg['secret_env']} to .env (steps in README). Email, guest and demo work now.")
             return self.send_html(login_page(msg), 503)
         state = secrets.token_urlsafe(24)
-        _states[state] = (provider, time.time() + 600)
+        verifier = secrets.token_urlsafe(48)
+        _states[state] = (provider, time.time() + 600, verifier)
         params = {"client_id": client_id, "response_type": "code", "scope": cfg["scope"],
                   "state": state,
                   "redirect_uri": f"http://127.0.0.1:{PORT}/auth/{provider}/callback",
                   **cfg["extra"]}
+        if provider == "google":
+            import base64
+            challenge = base64.urlsafe_b64encode(
+                hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+            params.update({"code_challenge": challenge, "code_challenge_method": "S256"})
         return self.redirect(cfg["auth"] + "?" + urllib.parse.urlencode(params))
 
     def oauth_callback(self, provider, q):
@@ -320,7 +419,8 @@ class H(BaseHTTPRequestHandler):
             data = urllib.parse.urlencode({
                 "code": q["code"], "client_id": os.environ[cfg["id_env"]],
                 "client_secret": os.environ[cfg["secret_env"]],
-                "redirect_uri": redirect_uri, "grant_type": "authorization_code"}).encode()
+                "redirect_uri": redirect_uri, "grant_type": "authorization_code",
+                **({"code_verifier": saved[2]} if provider == "google" and len(saved) > 2 else {})}).encode()
             with urllib.request.urlopen(urllib.request.Request(cfg["token"], data=data), timeout=30) as r:
                 access = json.load(r)["access_token"]
             req = urllib.request.Request(cfg["userinfo"],
@@ -350,6 +450,10 @@ def main():
     except OSError:
         print(f"Port {PORT} is busy. Close the other app, then run again."); raise SystemExit(1)
     print(f"Niva running at http://127.0.0.1:{PORT}  (Ctrl+C to stop)")
+    for name, env in (("Google", "GOOGLE_CLIENT_ID"), ("Facebook", "FACEBOOK_CLIENT_ID")):
+        print(f"  {name} login: " + ("ready" if os.environ.get(env)
+              else f"not configured (add {env} to .env, redirect "
+                   f"http://127.0.0.1:{PORT}/auth/{name.lower()}/callback)"))
     srv.serve_forever()
 
 if __name__ == "__main__":
